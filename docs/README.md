@@ -12,6 +12,7 @@ Bienvenido al centro de documentación del lenguaje Águila. Aquí encontrarás 
 ##  Referencia
 
 *   **[Manual de Referencia](manual.md):** Documentación técnica completa de la sintaxis, tipos de datos, funciones nativas y bibliotecas estándar.
+*   **[🎲 Módulo `azar` (Números Aleatorios)](AZAR.md):** Referencia rápida y recetas para generar números aleatorios, sorteos, barajados y distribuciones.
 
 ##  Colaboración
 

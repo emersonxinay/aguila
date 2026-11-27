@@ -181,6 +181,7 @@ El mismo poder, en Español.
 
 *   🎓 **[Tutorial Paso a Paso](docs/tutorial.md):** Aprende desde cero con ejemplos.
 *   📘 **[Manual de Referencia](docs/manual.md):** Documentación técnica completa.
+*   🎲 **[Guía de Números Aleatorios (`azar`)](docs/AZAR.md):** Genera enteros, decimales, sorteos, barajados y distribuciones.
 *   🐍 **[Guía para Pythonistas](docs/vs_python.md):** Migra tus conocimientos.
 
 ---
