@@ -1,12 +1,12 @@
-# Águila - El Primer Lenguaje de Programación Profesional de Latinoamérica 🦅
+# 🦅 Águila — Programa en tu idioma, construye cualquier cosa
 
 ![Logo Águila](https://raw.githubusercontent.com/emersonxinay/aguila/main/logo_aguila.svg)
 
-> **Creado por [Emerson Espinoza](https://github.com/emersonxinay)**
+> **Creado por [Emerson Espinoza](https://github.com/emersonxinay)** — El primer lenguaje de programación profesional en español para Latinoamérica y el mundo.
 
-**Águila** es un lenguaje de programación moderno, diseñado para ser la herramienta definitiva para desarrolladores de habla hispana. A diferencia de lenguajes educativos, Águila es **profesional**, compilado y de alto rendimiento, listo para construir software real.
+**Águila** combina la **claridad de Python** con la **velocidad de Rust**, 100% en español. No es un lenguaje de juguete: puedes aprender desde cero en minutos y construir desde **scripts, videojuegos y bots** hasta **APIs REST, ciencia de datos y software profesional**.
 
-🌐 **[Visita la Web Oficial: aguila.compilandocode.com](https://aguila.compilandocode.com)**
+🌐 **[Prueba Águila en vivo en el navegador (sin instalar nada): aguila.compilandocode.com/laboratorio](https://aguila.compilandocode.com/laboratorio)**
 
 [![NPM Version](https://img.shields.io/npm/v/aguila-lang)](https://www.npmjs.com/package/aguila-lang)
 [![VS Code Extension](https://img.shields.io/visual-studio-marketplace/v/aguila-lang.aguila-vscode)](https://marketplace.visualstudio.com/items?itemName=aguila-lang.aguila-vscode)
@@ -14,129 +14,130 @@
 
 ---
 
-## 🚀 Novedades en v2.9.1
-- **Sistema de Excepciones:** Introducción de los bloques nativos `intentar` y `capturar` para el manejo seguro de errores en tiempo de ejecución.
-- **Gestión de Módulos Moderna:** Nueva palabra reservada `importar` (se mantiene `usar` por compatibilidad hacia atrás).
-- **Entrada Estándar:** Nueva función global `leer()` para recibir texto interactivo desde la terminal (se mantiene `ingresar()` como alias).
-- **Control Manual de Memoria:** Nuevo método `.limpiar()` en colecciones (Listas y Diccionarios) para liberar referencias y memoria proactivamente (vital para rendimiento a 60 FPS en videojuegos).
-- **Rendimiento Extremo (LTO):** Reestructuración interna para una compilación ultra-optimizada y preparada para despliegues a producción.
-- **Todo lo de v2.8.1:** Lambdas, Listas por comprensión, y OOP con visibilidad estricta.
+## ⚡ Empieza en 30 segundos
 
----
+### Opción A: Pruébalo directo en la web
+Abre el laboratorio interactivo y ejecuta tu primer programa al instante:
+👉 **[aguila.compilandocode.com/laboratorio](https://aguila.compilandocode.com/laboratorio)**
 
-## 💡 ¿Por qué Águila?
-
-Águila rompe la barrera del idioma sin sacrificar potencia. Es la fusión perfecta entre la **simplicidad de Python** y la **velocidad de Rust**.
-
-*   **100% en Español:** Escribe `si`, `mientras`, `funcion`. Tu código habla tu idioma.
-*   **Potencia Profesional:** No es un juguete. Es un lenguaje compilado capaz de ejecutar algoritmos complejos y aplicaciones reales.
-*   **Puente Universal:** Al aprender la lógica y sintaxis con Águila, **dominar luego lenguajes en inglés** (como Python o JavaScript) será mucho más rápido y natural, ya que los conceptos son idénticos.
-*   **Ecosistema Moderno:** Cuenta con su propio gestor de paquetes, extensión oficial para VS Code y herramientas de desarrollo de clase mundial.
-
----
-
-## ♿ Accesibilidad: El Primer Lenguaje para Programadores con Discapacidad Visual
-
-Águila se enorgullece de ser pionero en **Accesibilidad Inclusiva (A11Y)** desde el núcleo del compilador, pensando siempre en las personas ciegas o con baja visión:
-
-1. **Lectura de Errores Optimizada:** A diferencia de lenguajes tradicionales que arrojan muros de texto técnico impronunciables, los mensajes de error de Águila están diseñados sintácticamente para que los **Lectores de Pantalla (NVDA, JAWS, VoiceOver)** los lean de forma humana, clara y directa.
-2. **Terminal Interactiva (REPL) Amigable:** La consola de Águila no tiene ruido visual. Respeta los estándares de salto de línea y delimitadores para que el cursor del lector de pantalla se posicione exactamente donde el desarrollador ciego lo necesita.
-3. **Manejo de Excepciones Táctil:** Con los nuevos bloques `intentar` y `capturar`, el programador ciego tiene el control absoluto de cómo su aplicación interactúa y reporta fallos, permitiéndole crear aplicaciones inclusivas para otros usuarios.
-
-*Nuestro objetivo es que cualquier persona, sin importar su nivel de visión, pueda desarrollar sistemas backend avanzados y lógica computacional fluida en su propio idioma.*
-
----
-
-## 🚀 Empezar es Fácil
-
-### 1. Instala el Lenguaje
+### Opción B: Instálalo en tu computadora
 ```bash
 npm install -g aguila-lang
 ```
 
-### 2. Instala la Extensión (Recomendado)
-Para la mejor experiencia, instala la extensión oficial en **Visual Studio Code**.
-*   🎨 Resaltado de sintaxis completo
-*   ✨ Autocompletado inteligente
-*   ⚡ Snippets de código
+Crea un archivo `hola.ag`:
+```aguila
+nombre = leer("¿Cómo te llamas? ")
+imprimir("¡Hola,", nombre, "! Bienvenido a Águila 🦅")
+```
 
-[**👉 Instalar Extensión desde Marketplace**](https://marketplace.visualstudio.com/items?itemName=aguila-lang.aguila-vscode)
+Y ejecútalo:
+```bash
+aguila hola.ag
+```
 
-### 🎥 Instalación y Demo
+### Extensión oficial para VS Code (recomendado)
+Resaltado de sintaxis, autocompletado inteligente y snippets:
+👉 **[Instalar desde VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=aguila-lang.aguila-vscode)**
 
 [![Instalación y Demo de Águila](https://img.youtube.com/vi/1-ud5QwsytQ/0.jpg)](https://www.youtube.com/watch?v=1-ud5QwsytQ)
 
 ---
 
-## 📘 Tour de Sintaxis
+## 🛠️ ¿Qué puedes construir con Águila?
 
-Águila es expresivo y potente. Mira lo que puedes hacer:
+Con un solo lenguaje en español puedes crear proyectos reales en múltiples áreas:
 
-### Variables y Tipos
+| Área | Qué puedes crear | Módulos / Guías |
+| :--- | :--- | :--- |
+| **🌐 Web y APIs Backend** | Servidores HTTP, APIs REST, bases de datos y apps Full-Stack con Nido | [Guía Full-Stack Nido](docs/guia_fullstack_nido.md) · [Guía API](docs/guia_api_aguila.md) |
+| **🎮 Videojuegos y Gráficos** | Juegos 2D a 60 FPS, simulaciones, dibujo con Tortuga y lógica aleatoria | [Gráficos](docs/GRAFICOS.md) · [Tortuga](docs/TORTUGA.md) · [Módulo `azar`](docs/AZAR.md) |
+| **📊 Ciencia de Datos** | Leer CSV, filtrar tablas, estadística y generar gráficas profesionales | [Ciencia de Datos](docs/CIENCIA_DE_DATOS.md) |
+| **🤖 Bots y Automatización** | Bots de Telegram con `.env`, scripts de archivos, JSON y tareas | [Bots de Telegram](docs/TELEGRAM.md) |
+| **🧱 Software Profesional (POO)** | Clases, herencia, encapsulamiento (`privado`/`protegido`), polimorfismo | [Guía de POO](docs/POO.md) |
+| **🎓 Aprendizaje y Educación** | Lógica de programación sin barrera del idioma y puente directo a Python/JS | [Tutorial Paso a Paso](docs/tutorial.md) · [Águila vs Python](docs/vs_python.md) |
+
+---
+
+## 📘 Aprende la sintaxis en 2 minutos
+
+### 1. Variables, condicionales y bucles
 ```aguila
-# Inferencia de tipos (Dinámico)
 nombre = "Águila"
-version = 2.8.0
+edad = 20
 
-# Tipado Estático (Opcional)
-contador: Numero = 0
-activo: Logico = verdadero
-```
-
-### Control de Flujo
-```aguila
 si edad >= 18 {
-    imprime("Eres mayor de edad")
+    imprimir("Hola", nombre, "- Acceso permitido ✅")
 } sino {
-    imprime("Eres menor")
+    imprimir("Acceso restringido")
 }
 
-# Bucles naturales
-para i = 1 hasta 10 {
-    imprime(a"Contando: {i}")
-}
-
-mientras activo {
-    romper  # Salir del bucle
+para i en rango(1, 6) {
+    imprimir("Contando:", i)
 }
 ```
 
-### Funciones
+### 2. Funciones y manejo de errores
 ```aguila
-funcion saludar(nombre) {
-    retornar a"Hola, {nombre}!"
+funcion dividir(a, b) {
+    si b == 0 {
+        lanzar "No se puede dividir entre cero"
+    }
+    retornar a / b
 }
 
-imprime(saludar("Mundo"))
+intentar {
+    imprimir(dividir(10, 0))
+} capturar Error como e {
+    imprimir("Error controlado:", e)
+}
 ```
+👉 Ver limpieza con `finalmente`, errores con clases y patrones en **[Manejo de Errores](docs/MANEJO_ERRORES.md)**.
 
-### Estructuras de Datos
+### 3. Números aleatorios, sorteos y juegos (`azar`)
 ```aguila
-# Listas
-frutas = ["Manzana", "Banana", "Uva"]
-frutas.agregar("Naranja")
-frutas[0] = "Pera"
+importar azar
 
-# Diccionarios
-usuario = {
-    "nombre": "Emerson",
-    "rol": "Admin"
-}
-imprime(usuario["nombre"])
+dado = azar.entero(1, 6)
+premio = azar.ponderado(["común", "raro", "legendario"], [70, 25, 5])
+imprimir("Dado:", dado, "| Premio:", premio)
 ```
+👉 Ver todas las funciones y recetas en **[Guía de `azar`](docs/AZAR.md)**.
 
-### Ciencia de Datos (¡Nuevo!)
-Manipula datos y genera gráficas fácilmente:
+### 4. Programación Orientada a Objetos (POO)
+```aguila
+clase Cuenta {
+    publico titular = ""
+    privado saldo = 0
 
+    fn iniciar(titular, inicial) {
+        este.titular = titular
+        este.saldo = inicial
+    }
+
+    fn depositar(monto) {
+        este.saldo = este.saldo + monto
+    }
+
+    fn ver_saldo() {
+        retornar este.saldo
+    }
+}
+
+cuenta = nuevo Cuenta("Ana", 100)
+cuenta.depositar(50)
+imprimir(cuenta.titular, "tiene $", cuenta.ver_saldo())
+```
+👉 Ver herencia, polimorfismo, composición y patrones en **[Guía de POO](docs/POO.md)**.
+
+### 5. Ciencia de Datos y Gráficas
 ```aguila
 importar datos
 importar graficas
 
-# Cargar CSV y filtrar
 df = datos.leer_csv("ventas.csv")
 ventas_altas = df.filtrar(fila => fila["total"] > 1000)
 
-# Generar Gráfica
 histograma = graficas.Histograma(
     titulo: "Distribución de Ventas",
     datos: ventas_altas["total"]
@@ -144,90 +145,84 @@ histograma = graficas.Histograma(
 histograma.guardar("ventas.png")
 ```
 
-### Bots de Telegram y .env (¡Nuevos!)
-Crea bots nativos con recarga en caliente de variables de entorno:
-
+### 6. Bots de Telegram
 ```aguila
 importar env
 importar telegram
 
-# Carga variables desde el archivo .env automáticamente
 gestor_env = nuevo env.GestorEnv()
 gestor_env.configurar(".env")
 TOKEN = gestor_env.obtener("TELEGRAM_TOKEN")
 
-# Iniciar un bot es así de simple
 mi_bot = nuevo telegram.MotorBot()
 mi_bot.arrancar(TOKEN)
 ```
 
 ---
 
-## 🆚 Comparativa: Python vs Águila
+## 📚 Documentación completa
 
-El mismo poder, en Español.
+### Primeros pasos
+*   🎓 **[Tutorial Paso a Paso](docs/tutorial.md):** Aprende desde cero con ejemplos claros.
+*   📘 **[Manual de Referencia](docs/manual.md):** Sintaxis completa, tipos y funciones nativas.
+*   🐍 **[Águila vs Python](docs/vs_python.md):** Si ya sabes Python, domina Águila en 5 minutos.
+*   📖 **[Glosario Python → Águila](docs/GLOSARIO_PYTHON.md):** Equivalencias rápidas palabra por palabra.
+
+### Guías prácticas y módulos
+*   🧱 **[Programación Orientada a Objetos (POO)](docs/POO.md):** Clases, herencia, visibilidad, polimorfismo y patrones reales.
+*   🛡️ **[Manejo de Errores y Excepciones](docs/MANEJO_ERRORES.md):** `intentar`, `capturar`, `finalmente`, `lanzar` y patrones de resiliencia.
+*   🎲 **[Números Aleatorios (`azar`)](docs/AZAR.md):** Enteros, decimales, sorteos, barajados y probabilidades.
+*   📋 **[Módulo de Listas (`lista`)](docs/LISTA.md):** Manipulación eficiente de colecciones.
+*   📊 **[Ciencia de Datos](docs/CIENCIA_DE_DATOS.md):** DataFrames, CSV y gráficas.
+*   🎨 **[Gráficos 2D](docs/GRAFICOS.md)** y **[Tortuga](docs/TORTUGA.md):** Crea dibujos, animaciones y juegos.
+*   🤖 **[Bots de Telegram](docs/TELEGRAM.md):** Automatización y bots en minutos.
+*   🌐 **[Desarrollo Full-Stack con Nido](docs/guia_fullstack_nido.md)** y **[Ejemplos Profesionales](docs/EJEMPLOS_PROFESIONALES.md)**.
+
+---
+
+## 🆚 Comparativa rápida: Python vs Águila
+
+Aprender con Águila te prepara de forma natural para cualquier lenguaje de la industria:
 
 | Característica | Python | Águila |
 | :--- | :--- | :--- |
-| Definir función | `def suma(a, b):` | `funcion suma(a, b) {` |
+| Función | `def suma(a, b):` | `funcion suma(a, b) {` |
 | Condicional | `if x > 0:` | `si x > 0 {` |
-| Bucle | `for i in range(10):` | `para i = 0 hasta 10 {` |
-| Imprimir | `print("Hola")` | `imprime("Hola")` |
-| Interpolación | `f"Hola {x}"` | `a"Hola {x}"` |
+| Bucle | `for i in range(10):` | `para i en rango(10) {` |
+| Imprimir | `print("Hola")` | `imprimir("Hola")` |
+| Leer entrada | `input("Nombre: ")` | `leer("Nombre: ")` |
+| Clase | `class Auto:` | `clase Auto {` |
+| Errores | `try: ... except Exception as e:` | `intentar { } capturar Error como e { }` |
 
 ---
 
-## 📚 Documentación y Recursos
+## ♿ Accesibilidad Inclusiva (A11Y)
 
-*   🎓 **[Tutorial Paso a Paso](docs/tutorial.md):** Aprende desde cero con ejemplos.
-*   📘 **[Manual de Referencia](docs/manual.md):** Documentación técnica completa.
-*   🎲 **[Guía de Números Aleatorios (`azar`)](docs/AZAR.md):** Genera enteros, decimales, sorteos, barajados y distribuciones.
-*   🐍 **[Guía para Pythonistas](docs/vs_python.md):** Migra tus conocimientos.
-
----
-
-## 🌟 Desbloqueando el Potencial de Hispanoamérica
-
-### El Problema
-El talento es universal, pero las oportunidades no. En Hispanoamérica, tenemos millones de mentes brillantes, creativas y emprendedoras. Sin embargo, existe una barrera invisible que frena nuestro crecimiento tecnológico: **el idioma**.
-
-Hoy, para aprender a programar, primero tienes que aprender inglés. Esto deja fuera a una inmensa mayoría de futuros innovadores.
-
-### La Solución: Águila
-Presentamos **Águila**, el primer lenguaje de programación de **grado profesional** diseñado nativamente en español.
-
-No es un juguete educativo. Águila es una herramienta de ingeniería seria. Combina la facilidad de aprendizaje de Python con una arquitectura híbrida capaz de compilar a binario nativo de alto rendimiento.
-
-### ¿Por qué Patrocinar?
-Al apoyar a Águila, inviertes en la **infraestructura educativa del futuro de Hispanoamérica**.
-
-1.  **Impacto Social Masivo:** Democratizamos el acceso a la economía digital para millones.
-2.  **Soberanía Tecnológica:** Creamos herramientas hechas por nosotros, para nosotros.
-3.  **Futuro Profesional:** La puerta de entrada para la próxima generación de desarrolladores.
-
-### 📢 Únete a la Revolución Global
-
-Buscamos aliados estratégicos para asegurar que Águila vuele alto y perdure:
-
-*   **🏢 Empresas e Inversionistas Globales:** Tanto del mundo hispano como del mercado angloparlante. Apostar por Águila es invertir en el crecimiento de su propio alcance, desbloqueando el potencial de 500 millones de futuros desarrolladores.
-*   **🌍 Comunidad Hispana:** Unamos fuerzas desde España hasta toda América Latina.
-*   **👨‍💻 Profesionales y Mentores:** Su apoyo es vital para garantizar la sostenibilidad técnica y económica a largo plazo. No dejemos que esto sea solo un intento; hagámoslo el estándar.
-
-Construyamos juntos un futuro tecnológico sin barreras.
-
-📩 **Hablemos de negocios y futuro:** [xinayespinoza@gmail.com](mailto:xinayespinoza@gmail.com)
+Águila es pionero en **accesibilidad desde el núcleo del compilador** para programadores ciegos o con baja visión:
+1. **Mensajes de error claros y humanos:** Pensados para leerse limpiamente en lectores de pantalla (**NVDA, JAWS, VoiceOver**).
+2. **Consola (REPL) sin ruido visual:** Salidas ordenadas y predecibles para navegación por teclado.
+3. **Manejo seguro de errores:** Control total con `intentar` y `capturar`.
 
 ---
 
-## 🔒 Estado del Proyecto
+## 🚀 Novedades recientes (v2.9.x)
 
-El núcleo de Águila se desarrolla actualmente en un repositorio **privado** para mantener un ciclo de desarrollo ágil y controlado.
+- **Motor WebAssembly actualizado:** `importar azar` y módulos estándar funcionando directo en el laboratorio web.
+- **Manejo de excepciones nativo:** Bloques `intentar`, `capturar` y `lanzar`.
+- **POO con visibilidad estricta:** `publico`, `protegido` y `privado`, además de herencia y `super`.
+- **Sintaxis moderna:** `importar`, `leer()`, lambdas, listas por comprensión y `.limpiar()` para rendimiento en videojuegos.
+- **Más detalles:** [Novedades v2.9.1](docs/NOVEDADES_v2.9.1.md).
 
-**¡Águila es y siempre será 100% GRATIS para usar!**
+---
 
-Sin embargo, ¡queremos construir esto contigo!
-*   **Futuro Open Source:** Tenemos planes de liberar el código gradualmente a medida que se estabilice.
-*   **Feedback:** Tu opinión es vital. Si tienes sugerencias o encuentras problemas en las versiones publicadas, por favor abre un Issue.
+## 🌟 Nuestra Misión
+
+El talento es universal, pero la barrera del idioma deja fuera a millones de futuros creadores en Hispanoamérica. **Águila** nace para democratizar el acceso a la programación profesional en español, sin sacrificar potencia ni rendimiento.
+
+**Águila es y siempre será 100% GRATIS para usar.**
+
+*   💬 **Feedback y sugerencias:** Abre un Issue en este repositorio o únete a la comunidad.
+*   📩 **Alianzas, instituciones y patrocinios:** [xinayespinoza@gmail.com](mailto:xinayespinoza@gmail.com)
 
 ---
 
