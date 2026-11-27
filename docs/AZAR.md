@@ -19,11 +19,11 @@ importar azar
 | `azar.uniforme(a, b)` | Decimal aleatorio en `[a, b)` | `azar.uniforme(10, 20)` → `14.82...` |
 | `azar.elegir(lista)` | Devuelve 1 elemento al azar (`nulo` si está vacía) | `azar.elegir(["a", "b"])` → `"b"` |
 | `azar.muestra(lista, k)` | Nueva lista con `k` elementos **sin repetir** | `azar.muestra([1, 2, 3, 4], 2)` → `[3, 1]` |
-| `azar.barajar(lista)` | Mezcla la lista **en su lugar** (modifica la original) | `azar.barajar(cartas)` |
-| `azar.ponderado(items, pesos)` | Elige un elemento según probabilidades/pesos | `azar.ponderado(["A", "B"], [80, 20])` |
-| `azar.normal(mu, sigma)` | Distribución normal (media `mu`, desv. `sigma`) | `azar.normal(100, 15)` |
-| `azar.exponencial(lambda)` | Distribución exponencial (tasa `lambda`) | `azar.exponencial(0.5)` |
-| `azar.semilla(n)` | Fija la semilla para resultados reproducibles | `azar.semilla(1234)` |
+| `azar.barajar(lista)` | Mezcla la lista **en su lugar** (modifica la original) | `azar.barajar(cartas)` → `cartas` queda `[3, 1, 4, 2]` |
+| `azar.ponderado(items, pesos)` | Elige un elemento según probabilidades/pesos | `azar.ponderado(["A", "B"], [80, 20])` → `"A"` |
+| `azar.normal(mu, sigma)` | Distribución normal (media `mu`, desv. `sigma`) | `azar.normal(100, 15)` → `108.42...` |
+| `azar.exponencial(lambda)` | Distribución exponencial (tasa `lambda`) | `azar.exponencial(0.5)` → `1.38...` |
+| `azar.semilla(n)` | Fija la semilla para resultados reproducibles | `azar.semilla(1234)` → `nulo` (fija la secuencia) |
 
 > **Alternativa rápida:** si ya importaste `mate`, también tienes `mate.aleatorio()` para obtener un decimal en `[0.0, 1.0)`.
 
