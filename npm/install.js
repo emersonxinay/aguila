@@ -40,19 +40,34 @@ function getLatestRelease() {
     });
 }
 
-// Detectar asset correcto según plataforma
+// Detectar asset correcto según plataforma y arquitectura (incluye Android/Termux y ARM64)
 function getAssetForPlatform(assets) {
     const platform = process.platform;
-    let assetName;
+    const arch = process.arch;
+    let candidates = [];
 
-    if (platform === 'win32') assetName = 'aguila-windows.exe';
-    else if (platform === 'darwin') assetName = 'aguila-macos';
-    else if (platform === 'linux') assetName = 'aguila-linux';
-    else throw new Error(`Plataforma no soportada: ${platform}`);
+    if (platform === 'win32') {
+        candidates = ['aguila-windows.exe'];
+    } else if (platform === 'darwin') {
+        candidates = arch === 'arm64'
+            ? ['aguila-macos-arm64', 'aguila-macos']
+            : ['aguila-macos'];
+    } else if (platform === 'android') {
+        candidates = ['aguila-android-arm64', 'aguila-linux-arm64'];
+    } else if (platform === 'linux') {
+        candidates = arch === 'arm64'
+            ? ['aguila-linux-arm64', 'aguila-android-arm64']
+            : ['aguila-linux'];
+    } else {
+        throw new Error(`Plataforma no soportada: ${platform} (${arch})`);
+    }
 
-    const asset = assets.find(a => a.name === assetName);
+    const asset = candidates
+        .map(name => assets.find(a => a.name === name))
+        .find(Boolean);
+
     if (!asset) {
-        throw new Error(`No se encontró binario para ${platform}`);
+        throw new Error(`No se encontró binario para ${platform} (${arch}). Buscados: ${candidates.join(', ')}`);
     }
 
     return asset.browser_download_url;
