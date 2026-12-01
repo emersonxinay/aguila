@@ -1,0 +1,162 @@
+importar graficos
+importar voz
+importar tiempo
+importar azar
+
+# === LABERINTO ACCESIBLE CON RADAR DE VOZ ===
+# Controles:
+#   Flechas: Moverte por el tablero (con narracion por voz)
+#   Espacio: Activar radar hablado hacia el objetivo mas cercano
+#   Enter / R / Escape: Siguiente nivel / Reiniciar / Salir
+
+voz.activar()
+voz.hablar("Iniciando laberinto hibrido accesible.")
+
+ANCHO = 400
+ALTO = 400
+TAMANO = 40
+ROJO = graficos.color(239, 68, 68)
+VERDE = graficos.color(34, 197, 94)
+NEGRO = graficos.color(10, 14, 24)
+BLANCO = graficos.color(245, 245, 245)
+
+graficos.ventana(ANCHO, ALTO, "Laberinto Accesible - Aguila")
+graficos.actualizar()
+tiempo.dormir(0.1)
+
+nivel = 1
+jugando = verdadero
+
+mientras jugando y graficos.abierta() {
+    voz.hablar_esperar("Nivel " + nivel + ".")
+    voz.hablar("Usa las flechas para moverte y Espacio para el radar. Hay " + nivel + " objetivos.")
+
+    jugador_x = 0
+    jugador_y = 200
+    metas_x = []
+    metas_y = []
+
+    para i en rango(nivel) {
+        col = azar.entero(1, 9)
+        fila = azar.entero(0, 9)
+        metas_x.agregar(col * TAMANO)
+        metas_y.agregar(fila * TAMANO)
+    }
+
+    nivel_completado = falso
+
+    mientras no nivel_completado y graficos.abierta() {
+        graficos.limpiar(NEGRO)
+
+        l_metas = metas_x.longitud()
+        para i en rango(l_metas) {
+            graficos.rectangulo(metas_x[i], metas_y[i], TAMANO, TAMANO, VERDE, verdadero)
+        }
+
+        graficos.rectangulo(jugador_x, jugador_y, TAMANO, TAMANO, ROJO, verdadero)
+        graficos.texto(10, 10, "Nivel: " + nivel + " | Faltan: " + l_metas, BLANCO)
+        graficos.actualizar()
+
+        movimiento = falso
+
+        si graficos.tecla("Derecha") {
+            jugador_x = jugador_x + TAMANO
+            movimiento = verdadero
+            voz.hablar("Derecha")
+        }
+        si graficos.tecla("Izquierda") {
+            jugador_x = jugador_x - TAMANO
+            movimiento = verdadero
+            voz.hablar("Izquierda")
+        }
+        si graficos.tecla("Arriba") {
+            jugador_y = jugador_y - TAMANO
+            movimiento = verdadero
+            voz.hablar("Arriba")
+        }
+        si graficos.tecla("Abajo") {
+            jugador_y = jugador_y + TAMANO
+            movimiento = verdadero
+            voz.hablar("Abajo")
+        }
+
+        si graficos.tecla("Espacio") {
+            movimiento = verdadero
+            l_metas = metas_x.longitud()
+            si l_metas > 0 {
+                meta_x = metas_x[0]
+                meta_y = metas_y[0]
+                radar = "Faltan " + l_metas + " objetivos. El siguiente esta "
+
+                si meta_x > jugador_x { radar = radar + "a tu derecha " }
+                si meta_x < jugador_x { radar = radar + "a tu izquierda " }
+
+                si meta_y > jugador_y {
+                    si meta_x != jugador_x { radar = radar + "y " }
+                    radar = radar + "abajo."
+                }
+                si meta_y < jugador_y {
+                    si meta_x != jugador_x { radar = radar + "y " }
+                    radar = radar + "arriba."
+                }
+
+                voz.hablar(radar)
+            }
+        }
+
+        si jugador_x < 0 { jugador_x = 0 }
+        si jugador_x >= ANCHO { jugador_x = ANCHO - TAMANO }
+        si jugador_y < 0 { jugador_y = 0 }
+        si jugador_y >= ALTO { jugador_y = ALTO - TAMANO }
+
+        i = metas_x.longitud() - 1
+        mientras i >= 0 {
+            si jugador_x == metas_x[i] y jugador_y == metas_y[i] {
+                metas_x.eliminar(i)
+                metas_y.eliminar(i)
+                quedan = metas_x.longitud()
+                si quedan > 0 {
+                    voz.hablar_esperar("Bien! Te faltan " + quedan)
+                }
+                romper
+            }
+            i = i - 1
+        }
+
+        si metas_x.longitud() == 0 {
+            nivel_completado = verdadero
+        }
+
+        tiempo.dormir(0.05)
+        si movimiento {
+            tiempo.dormir(0.22)
+        }
+    }
+
+    si nivel_completado {
+        voz.hablar_esperar("Felicidades! Completaste el nivel " + nivel + ".")
+        voz.hablar("Presiona Enter para el siguiente nivel, R para reiniciar, o Escape para salir.")
+
+        esperando = verdadero
+        mientras esperando y graficos.abierta() {
+            si graficos.tecla("Enter") {
+                nivel = nivel + 1
+                esperando = falso
+            }
+            si graficos.tecla("R") o graficos.tecla("r") {
+                nivel = 1
+                esperando = falso
+            }
+            si graficos.tecla("Escape") {
+                jugando = falso
+                esperando = falso
+            }
+            graficos.actualizar()
+            tiempo.dormir(0.05)
+        }
+    } sino {
+        jugando = falso
+    }
+}
+
+voz.hablar("Juego terminado. Gracias por jugar!")

@@ -1,0 +1,183 @@
+importar graficos
+importar tiempo
+importar azar
+
+# === SNAKE (LA SERPIENTE) ===
+# Controles:
+#   Flechas o WASD: Cambiar direccion
+#   Enter o R: Reiniciar tras perder
+
+ANCHO = 400
+ALTO = 300
+CELDA = 20
+COLS = ANCHO // CELDA
+FILAS = ALTO // CELDA
+
+graficos.ventana(ANCHO, ALTO, "Snake - Aguila")
+
+NEGRO    = graficos.color(14, 18, 28)
+GRID     = graficos.color(24, 30, 44)
+VERDE    = graficos.color(34, 197, 94)
+CABEZA   = graficos.color(74, 222, 128)
+ROJO     = graficos.color(239, 68, 68)
+BLANCO   = graficos.color(245, 245, 245)
+AMARILLO = graficos.color(250, 204, 21)
+
+cuerpo = [[10, 7], [9, 7], [8, 7]]
+dir_x = 1
+dir_y = 0
+prox_x = 1
+prox_y = 0
+comida_x = 15
+comida_y = 7
+puntaje = 0
+record = 0
+gameover = falso
+acumulado = 0.0
+intervalo = 0.12
+
+funcion colocar_comida() {
+    global comida_x
+    global comida_y
+    valido = falso
+    mientras no valido {
+        comida_x = azar.entero(0, COLS - 1)
+        comida_y = azar.entero(1, FILAS - 1)
+        valido = verdadero
+        para seg en cuerpo {
+            si seg[0] == comida_x y seg[1] == comida_y {
+                valido = falso
+                romper
+            }
+        }
+    }
+}
+
+funcion reiniciar_juego() {
+    global dir_x
+    global dir_y
+    global prox_x
+    global prox_y
+    global puntaje
+    global intervalo
+    global gameover
+    cuerpo.limpiar()
+    cuerpo.agregar([10, 7])
+    cuerpo.agregar([9, 7])
+    cuerpo.agregar([8, 7])
+    dir_x = 1
+    dir_y = 0
+    prox_x = 1
+    prox_y = 0
+    puntaje = 0
+    intervalo = 0.12
+    gameover = falso
+    colocar_comida()
+}
+
+colocar_comida()
+ultimo_tiempo = tiempo.sistema()
+
+mientras graficos.abierta() {
+    ahora = tiempo.sistema()
+    dt = ahora - ultimo_tiempo
+    ultimo_tiempo = ahora
+    si dt > 0.05 { dt = 0.05 }
+
+    # Evitar giro de 180 grados directo
+    si (graficos.tecla("Arriba") o graficos.tecla("W")) y dir_y != 1 {
+        prox_x = 0
+        prox_y = -1
+    }
+    si (graficos.tecla("Abajo") o graficos.tecla("S")) y dir_y != -1 {
+        prox_x = 0
+        prox_y = 1
+    }
+    si (graficos.tecla("Izquierda") o graficos.tecla("A")) y dir_x != 1 {
+        prox_x = -1
+        prox_y = 0
+    }
+    si (graficos.tecla("Derecha") o graficos.tecla("D")) y dir_x != -1 {
+        prox_x = 1
+        prox_y = 0
+    }
+
+    si gameover {
+        si graficos.tecla("Enter") o graficos.tecla("R") {
+            reiniciar_juego()
+        }
+    } sino {
+        acumulado = acumulado + dt
+        si acumulado >= intervalo {
+            acumulado = 0.0
+            dir_x = prox_x
+            dir_y = prox_y
+
+            nx = cuerpo[0][0] + dir_x
+            ny = cuerpo[0][1] + dir_y
+
+            # Colision con paredes
+            si nx < 0 o nx >= COLS o ny < 1 o ny >= FILAS {
+                gameover = verdadero
+            }
+
+            # Colision con propio cuerpo
+            si no gameover {
+                para seg en cuerpo {
+                    si seg[0] == nx y seg[1] == ny {
+                        gameover = verdadero
+                        romper
+                    }
+                }
+            }
+
+            si gameover {
+                si puntaje > record { record = puntaje }
+            } sino {
+                cuerpo.insertar(0, [nx, ny])
+                si nx == comida_x y ny == comida_y {
+                    puntaje = puntaje + 1
+                    si intervalo > 0.065 { intervalo = intervalo - 0.003 }
+                    colocar_comida()
+                } sino {
+                    cuerpo.eliminar(cuerpo.longitud() - 1)
+                }
+            }
+        }
+    }
+
+    # Renderizado
+    graficos.limpiar(NEGRO)
+
+    # Cuadricula sutil del area de juego
+    para gx en rango(0, ANCHO, CELDA) {
+        graficos.linea(gx, CELDA, gx, ALTO, GRID)
+    }
+    para gy en rango(CELDA, ALTO, CELDA) {
+        graficos.linea(0, gy, ANCHO, gy, GRID)
+    }
+
+    # Comida
+    graficos.rectangulo(comida_x * CELDA + 2, comida_y * CELDA + 2, CELDA - 4, CELDA - 4, ROJO, verdadero)
+
+    # Serpiente
+    para idx en rango(cuerpo.longitud()) {
+        seg = cuerpo[idx]
+        col = VERDE
+        si idx == 0 { col = CABEZA }
+        graficos.rectangulo(seg[0] * CELDA + 1, seg[1] * CELDA + 1, CELDA - 2, CELDA - 2, col, verdadero)
+    }
+
+    graficos.texto(10, 6, "Puntos: " + puntaje, BLANCO)
+    graficos.texto(290, 6, "Record: " + record, AMARILLO)
+
+    si gameover {
+        graficos.rectangulo(75, 105, 250, 85, NEGRO, verdadero)
+        graficos.rectangulo(75, 105, 250, 85, ROJO, falso)
+        graficos.texto(150, 122, "GAME OVER", ROJO)
+        graficos.texto(125, 145, "Puntaje: " + puntaje, BLANCO)
+        graficos.texto(95, 168, "ENTER o R para reiniciar", AMARILLO)
+    }
+
+    graficos.actualizar()
+}

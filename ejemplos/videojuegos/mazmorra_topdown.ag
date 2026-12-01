@@ -1,0 +1,160 @@
+importar graficos
+importar tiempo
+
+# === MAZMORRA TOP-DOWN (TILEMAP 2D) ===
+# Controles:
+#   Flechas o WASD: Explorar el mapa
+#   Recoge todas las monedas ($) para abrir la salida (G) y evita las trampas (X).
+#   Enter o R: Reiniciar nivel
+#
+# Tip: Para usar sprites PNG propios, reemplaza graficos.rectangulo(...)
+#      por graficos.imagen(px, py, "assets/sprite.png") o graficos.imagen_recorte(...)
+
+ANCHO = 400
+ALTO = 300
+CELDA = 25
+graficos.ventana(ANCHO, ALTO, "Mazmorra Top-Down - Aguila")
+
+SUELO    = graficos.color(22, 25, 37)
+MURO     = graficos.color(71, 85, 105)
+JUGADOR  = graficos.color(56, 189, 248)
+MONEDA   = graficos.color(250, 204, 21)
+TRAMPA   = graficos.color(239, 68, 68)
+SALIDA_C = graficos.color(100, 116, 139)
+SALIDA_A = graficos.color(34, 197, 94)
+BLANCO   = graficos.color(245, 245, 245)
+
+funcion crear_mapa() {
+    m = []
+    m.agregar(["#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#"])
+    m.agregar(["#", ".", ".", ".", "#", "$", ".", ".", ".", "#", ".", ".", "$", ".", ".", "#"])
+    m.agregar(["#", ".", "#", ".", "#", ".", "#", "#", ".", "#", ".", "#", "#", "#", ".", "#"])
+    m.agregar(["#", "$", "#", ".", ".", ".", ".", "#", ".", ".", ".", ".", ".", "#", ".", "#"])
+    m.agregar(["#", ".", "#", "#", "#", "X", ".", "#", "#", "#", ".", "X", ".", "#", ".", "#"])
+    m.agregar(["#", ".", ".", "$", "#", ".", ".", ".", "$", "#", ".", ".", ".", ".", ".", "#"])
+    m.agregar(["#", "#", "#", ".", "#", ".", "#", ".", ".", "#", "#", "#", "X", "#", ".", "#"])
+    m.agregar(["#", "$", ".", ".", ".", ".", "#", "$", ".", ".", ".", ".", ".", "#", ".", "#"])
+    m.agregar(["#", ".", "#", "#", "X", ".", "#", "#", "#", ".", "#", "#", ".", ".", "G", "#"])
+    m.agregar(["#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#"])
+    retornar m
+}
+
+mapa = crear_mapa()
+jx = 1
+jy = 1
+monedas = 0
+total_monedas = 6
+estado = "jugando"
+cooldown = 0.0
+
+funcion reiniciar() {
+    global mapa
+    global jx
+    global jy
+    global monedas
+    global estado
+    global cooldown
+    mapa = crear_mapa()
+    jx = 1
+    jy = 1
+    monedas = 0
+    estado = "jugando"
+    cooldown = 0.0
+}
+
+ultimo_tiempo = tiempo.sistema()
+
+mientras graficos.abierta() {
+    ahora = tiempo.sistema()
+    dt = ahora - ultimo_tiempo
+    ultimo_tiempo = ahora
+    si dt > 0.05 { dt = 0.05 }
+
+    si estado != "jugando" {
+        si graficos.tecla("Enter") o graficos.tecla("R") {
+            reiniciar()
+        }
+    } sino {
+        cooldown = cooldown - dt
+        si cooldown <= 0 {
+            dx = 0
+            dy = 0
+            si graficos.tecla("Izquierda") o graficos.tecla("A") { dx = -1 }
+            sino si graficos.tecla("Derecha") o graficos.tecla("D") { dx = 1 }
+            sino si graficos.tecla("Arriba") o graficos.tecla("W") { dy = -1 }
+            sino si graficos.tecla("Abajo") o graficos.tecla("S") { dy = 1 }
+
+            si dx != 0 o dy != 0 {
+                nx = jx + dx
+                ny = jy + dy
+                celda = mapa[ny][nx]
+
+                si celda != "#" {
+                    jx = nx
+                    jy = ny
+                    cooldown = 0.13
+
+                    si celda == "$" {
+                        mapa[ny][nx] = "."
+                        monedas = monedas + 1
+                    } sino si celda == "X" {
+                        estado = "gameover"
+                    } sino si celda == "G" y monedas >= total_monedas {
+                        estado = "ganaste"
+                    }
+                }
+            }
+        }
+    }
+
+    # Renderizado del mapa (desplazado 35px abajo para la barra HUD)
+    graficos.limpiar(SUELO)
+    offset_y = 35
+
+    para fila en rango(mapa.longitud()) {
+        para col en rango(mapa[fila].longitud()) {
+            px = col * CELDA
+            py = offset_y + fila * CELDA
+            c = mapa[fila][col]
+
+            si c == "#" {
+                graficos.rectangulo(px + 1, py + 1, CELDA - 2, CELDA - 2, MURO, verdadero)
+            } sino si c == "$" {
+                graficos.rectangulo(px + 7, py + 7, CELDA - 14, CELDA - 14, MONEDA, verdadero)
+            } sino si c == "X" {
+                graficos.rectangulo(px + 5, py + 5, CELDA - 10, CELDA - 10, TRAMPA, falso)
+                graficos.linea(px + 6, py + 6, px + CELDA - 6, py + CELDA - 6, TRAMPA)
+                graficos.linea(px + CELDA - 6, py + 6, px + 6, py + CELDA - 6, TRAMPA)
+            } sino si c == "G" {
+                col_meta = SALIDA_C
+                si monedas >= total_monedas { col_meta = SALIDA_A }
+                graficos.rectangulo(px + 3, py + 3, CELDA - 6, CELDA - 6, col_meta, verdadero)
+            }
+        }
+    }
+
+    # Jugador
+    graficos.rectangulo(jx * CELDA + 4, offset_y + jy * CELDA + 4, CELDA - 8, CELDA - 8, JUGADOR, verdadero)
+
+    # HUD
+    graficos.texto(10, 12, "Monedas: " + monedas + "/" + total_monedas, MONEDA)
+    si monedas >= total_monedas {
+        graficos.texto(195, 12, "Salida abierta! Ve a G", SALIDA_A)
+    } sino {
+        graficos.texto(195, 12, "Evita X | Recoge todo", BLANCO)
+    }
+
+    si estado == "gameover" {
+        graficos.rectangulo(75, 105, 250, 80, SUELO, verdadero)
+        graficos.rectangulo(75, 105, 250, 80, TRAMPA, falso)
+        graficos.texto(138, 122, "CAISTE EN TRAMPA", TRAMPA)
+        graficos.texto(95, 152, "ENTER o R para reintentar", BLANCO)
+    } sino si estado == "ganaste" {
+        graficos.rectangulo(75, 105, 250, 80, SUELO, verdadero)
+        graficos.rectangulo(75, 105, 250, 80, SALIDA_A, falso)
+        graficos.texto(125, 122, "ESCAPASTE CON EXITO!", SALIDA_A)
+        graficos.texto(95, 152, "ENTER o R para jugar mas", BLANCO)
+    }
+
+    graficos.actualizar()
+}

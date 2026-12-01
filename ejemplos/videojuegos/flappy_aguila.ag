@@ -1,0 +1,170 @@
+importar graficos
+importar tiempo
+importar azar
+
+# === FLAPPY AGUILA ===
+# Controles:
+#   Espacio o W o Arriba: Aletear (subir)
+#   Enter o R: Reiniciar tras perder
+
+ANCHO = 400
+ALTO = 300
+graficos.ventana(ANCHO, ALTO, "Flappy Aguila - Aguila")
+
+CIELO    = graficos.color(18, 32, 58)
+SUELO    = graficos.color(30, 41, 59)
+VERDE    = graficos.color(34, 197, 94)
+BORDE_V  = graficos.color(21, 128, 61)
+AMARILLO = graficos.color(250, 204, 21)
+NARANJA  = graficos.color(249, 115, 22)
+ROJO     = graficos.color(239, 68, 68)
+BLANCO   = graficos.color(245, 245, 245)
+
+GRAVEDAD = 680.0
+IMPULSO = -230.0
+TUBO_ANCHO = 42
+HUECO = 84
+SUELO_Y = 276
+
+funcion colisionan(ax, ay, aw, ah, bx, by, bw, bh) {
+    retornar ax < bx + bw y ax + aw > bx y ay < by + bh y ay + ah > by
+}
+
+clase Tubo {
+    fn iniciar(x) {
+        este.x = x * 1.0
+        este.hueco_y = azar.entero(48, SUELO_Y - HUECO - 36)
+        este.pasado = falso
+    }
+}
+
+ave_x = 88
+ave_y = 140.0
+ave_w = 22
+ave_h = 18
+ave_vy = 0.0
+
+tubos = []
+estado = "menu"
+puntaje = 0
+record = 0
+salto_anterior = falso
+
+funcion iniciar_partida() {
+    global ave_y
+    global ave_vy
+    global puntaje
+    global estado
+    ave_y = 140.0
+    ave_vy = 0.0
+    puntaje = 0
+    tubos.limpiar()
+    tubos.agregar(nuevo Tubo(320))
+    tubos.agregar(nuevo Tubo(500))
+    tubos.agregar(nuevo Tubo(680))
+    estado = "jugando"
+}
+
+ultimo_tiempo = tiempo.sistema()
+
+mientras graficos.abierta() {
+    ahora = tiempo.sistema()
+    dt = ahora - ultimo_tiempo
+    ultimo_tiempo = ahora
+    si dt > 0.05 { dt = 0.05 }
+
+    salto_actual = graficos.tecla("Espacio") o graficos.tecla("W") o graficos.tecla("Arriba")
+    nuevo_salto = salto_actual y no salto_anterior
+    salto_anterior = salto_actual
+
+    si estado == "menu" {
+        si nuevo_salto o graficos.tecla("Enter") {
+            iniciar_partida()
+            ave_vy = IMPULSO
+        }
+    } sino si estado == "jugando" {
+        si nuevo_salto {
+            ave_vy = IMPULSO
+        }
+
+        ave_vy = ave_vy + GRAVEDAD * dt
+        ave_y = ave_y + ave_vy * dt
+
+        si ave_y < 0 {
+            ave_y = 0.0
+            ave_vy = 0.0
+        }
+
+        si ave_y + ave_h >= SUELO_Y {
+            estado = "gameover"
+            si puntaje > record { record = puntaje }
+        }
+
+        para t en tubos {
+            t.x = t.x - 125.0 * dt
+
+            # Puntaje al superar el tubo
+            si no t.pasado y t.x + TUBO_ANCHO < ave_x {
+                t.pasado = verdadero
+                puntaje = puntaje + 1
+            }
+
+            # Reciclar tubo que sale por la izquierda
+            si t.x + TUBO_ANCHO < 0 {
+                t.x = t.x + 540.0
+                t.hueco_y = azar.entero(48, SUELO_Y - HUECO - 36)
+                t.pasado = falso
+            }
+
+            # Colision con tubo superior o inferior
+            choca_arriba = colisionan(ave_x, ave_y, ave_w, ave_h, t.x, 0, TUBO_ANCHO, t.hueco_y)
+            abajo_y = t.hueco_y + HUECO
+            choca_abajo = colisionan(ave_x, ave_y, ave_w, ave_h, t.x, abajo_y, TUBO_ANCHO, SUELO_Y - abajo_y)
+
+            si choca_arriba o choca_abajo {
+                estado = "gameover"
+                si puntaje > record { record = puntaje }
+            }
+        }
+    } sino {
+        si graficos.tecla("R") o graficos.tecla("Enter") {
+            iniciar_partida()
+        }
+    }
+
+    # Renderizado
+    graficos.limpiar(CIELO)
+
+    para t en tubos {
+        # Tubo superior
+        graficos.rectangulo(t.x, 0, TUBO_ANCHO, t.hueco_y, VERDE, verdadero)
+        graficos.rectangulo(t.x, 0, TUBO_ANCHO, t.hueco_y, BORDE_V, falso)
+        # Tubo inferior
+        abajo_y = t.hueco_y + HUECO
+        graficos.rectangulo(t.x, abajo_y, TUBO_ANCHO, SUELO_Y - abajo_y, VERDE, verdadero)
+        graficos.rectangulo(t.x, abajo_y, TUBO_ANCHO, SUELO_Y - abajo_y, BORDE_V, falso)
+    }
+
+    # Suelo
+    graficos.rectangulo(0, SUELO_Y, ANCHO, ALTO - SUELO_Y, SUELO, verdadero)
+
+    # Ave (cuerpo y pico)
+    graficos.rectangulo(ave_x, ave_y, ave_w, ave_h, AMARILLO, verdadero)
+    graficos.rectangulo(ave_x + ave_w, ave_y + 6, 6, 5, NARANJA, verdadero)
+
+    graficos.texto(10, 10, "Puntos: " + puntaje, BLANCO)
+    graficos.texto(290, 10, "Record: " + record, AMARILLO)
+
+    si estado == "menu" {
+        graficos.texto(130, 85, "FLAPPY AGUILA", AMARILLO)
+        graficos.texto(88, 115, "Presiona ESPACIO para volar", BLANCO)
+    } sino si estado == "gameover" {
+        graficos.rectangulo(75, 95, 250, 85, CIELO, verdadero)
+        graficos.rectangulo(75, 95, 250, 85, ROJO, falso)
+        graficos.texto(152, 112, "GAME OVER", ROJO)
+        graficos.texto(130, 136, "Puntaje: " + puntaje, BLANCO)
+        graficos.texto(95, 160, "ENTER o R para reintentar", AMARILLO)
+    }
+
+    graficos.actualizar()
+}

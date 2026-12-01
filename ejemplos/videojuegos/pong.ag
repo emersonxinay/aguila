@@ -1,0 +1,144 @@
+importar graficos
+importar tiempo
+importar azar
+
+# === PONG (2 JUGADORES) ===
+# Controles:
+#   Jugador 1: W / S
+#   Jugador 2: Arriba / Abajo
+#   Espacio: Iniciar / Reiniciar tras un punto
+
+ANCHO = 400
+ALTO = 300
+graficos.ventana(ANCHO, ALTO, "Pong 2D - Aguila")
+
+NEGRO    = graficos.color(12, 16, 28)
+BLANCO   = graficos.color(245, 245, 245)
+GRIS     = graficos.color(71, 85, 105)
+CIAN     = graficos.color(56, 189, 248)
+NARANJA  = graficos.color(249, 115, 22)
+AMARILLO = graficos.color(250, 204, 21)
+
+PALETA_W = 10
+PALETA_H = 54
+VEL_PALETA = 220.0
+BOLA_TAM = 10
+
+p1_y = 123.0
+p2_y = 123.0
+p1_puntos = 0
+p2_puntos = 0
+
+bola_x = 195.0
+bola_y = 145.0
+bola_vx = 180.0
+bola_vy = 120.0
+en_pausa = verdadero
+
+funcion colisionan(ax, ay, aw, ah, bx, by, bw, bh) {
+    retornar ax < bx + bw y ax + aw > bx y ay < by + bh y ay + ah > by
+}
+
+funcion reiniciar_bola(direccion) {
+    global bola_x
+    global bola_y
+    global bola_vx
+    global bola_vy
+    bola_x = 195.0
+    bola_y = 145.0
+    bola_vx = 180.0 * direccion
+    bola_vy = azar.entero(-140, 140)
+    si bola_vy > -50 y bola_vy < 50 {
+        bola_vy = 100.0
+    }
+}
+
+ultimo_tiempo = tiempo.sistema()
+
+mientras graficos.abierta() {
+    ahora = tiempo.sistema()
+    dt = ahora - ultimo_tiempo
+    ultimo_tiempo = ahora
+    si dt > 0.05 { dt = 0.05 }
+
+    # Controles de paletas
+    si graficos.tecla("W") { p1_y = p1_y - VEL_PALETA * dt }
+    si graficos.tecla("S") { p1_y = p1_y + VEL_PALETA * dt }
+    si graficos.tecla("Arriba") { p2_y = p2_y - VEL_PALETA * dt }
+    si graficos.tecla("Abajo")  { p2_y = p2_y + VEL_PALETA * dt }
+
+    si p1_y < 10 { p1_y = 10.0 }
+    si p1_y > ALTO - PALETA_H - 10 { p1_y = ALTO - PALETA_H - 10 }
+    si p2_y < 10 { p2_y = 10.0 }
+    si p2_y > ALTO - PALETA_H - 10 { p2_y = ALTO - PALETA_H - 10 }
+
+    si en_pausa {
+        si graficos.tecla("Espacio") o graficos.tecla("Enter") {
+            en_pausa = falso
+        }
+    } sino {
+        bola_x = bola_x + bola_vx * dt
+        bola_y = bola_y + bola_vy * dt
+
+        # Rebote techo y suelo
+        si bola_y <= 6 {
+            bola_y = 6.0
+            bola_vy = -bola_vy
+        }
+        si bola_y >= ALTO - BOLA_TAM - 6 {
+            bola_y = ALTO - BOLA_TAM - 6
+            bola_vy = -bola_vy
+        }
+
+        # Rebote paleta izquierda (J1)
+        si bola_vx < 0 y colisionan(bola_x, bola_y, BOLA_TAM, BOLA_TAM, 18, p1_y, PALETA_W, PALETA_H) {
+            bola_x = 18.0 + PALETA_W
+            bola_vx = -bola_vx * 1.05
+            centro_p = p1_y + PALETA_H / 2
+            centro_b = bola_y + BOLA_TAM / 2
+            bola_vy = (centro_b - centro_p) * 5.0
+        }
+
+        # Rebote paleta derecha (J2)
+        si bola_vx > 0 y colisionan(bola_x, bola_y, BOLA_TAM, BOLA_TAM, ANCHO - 28, p2_y, PALETA_W, PALETA_H) {
+            bola_x = ANCHO - 28.0 - BOLA_TAM
+            bola_vx = -bola_vx * 1.05
+            centro_p = p2_y + PALETA_H / 2
+            centro_b = bola_y + BOLA_TAM / 2
+            bola_vy = (centro_b - centro_p) * 5.0
+        }
+
+        # Anotar punto
+        si bola_x < -BOLA_TAM {
+            p2_puntos = p2_puntos + 1
+            reiniciar_bola(1)
+            en_pausa = verdadero
+        }
+        si bola_x > ANCHO {
+            p1_puntos = p1_puntos + 1
+            reiniciar_bola(-1)
+            en_pausa = verdadero
+        }
+    }
+
+    # Render
+    graficos.limpiar(NEGRO)
+
+    # Red central punteada
+    para ry en rango(10, ALTO - 10, 18) {
+        graficos.rectangulo(ANCHO / 2 - 2, ry, 4, 10, GRIS, verdadero)
+    }
+
+    graficos.rectangulo(18, p1_y, PALETA_W, PALETA_H, CIAN, verdadero)
+    graficos.rectangulo(ANCHO - 28, p2_y, PALETA_W, PALETA_H, NARANJA, verdadero)
+    graficos.rectangulo(bola_x, bola_y, BOLA_TAM, BOLA_TAM, AMARILLO, verdadero)
+
+    graficos.texto(145, 16, p1_puntos, CIAN)
+    graficos.texto(245, 16, p2_puntos, NARANJA)
+
+    si en_pausa {
+        graficos.texto(108, 265, "ESPACIO para sacar (W/S vs Flechas)", BLANCO)
+    }
+
+    graficos.actualizar()
+}

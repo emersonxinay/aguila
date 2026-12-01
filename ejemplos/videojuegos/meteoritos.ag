@@ -1,0 +1,187 @@
+importar graficos
+importar tiempo
+importar azar
+
+# === ESQUIVA LOS METEORITOS ===
+# Controles:
+#   Flechas o WASD: Mover la nave
+#   Espacio o Enter: Iniciar
+#   R o Enter: Reintentar
+
+ANCHO = 400
+ALTO = 300
+
+graficos.ventana(ANCHO, ALTO, "Esquiva los Meteoritos - Aguila")
+
+NEGRO    = graficos.color(10, 14, 26)
+BLANCO   = graficos.color(240, 244, 248)
+GRIS     = graficos.color(148, 163, 184)
+CIAN     = graficos.color(56, 189, 248)
+ROJO     = graficos.color(239, 68, 68)
+NARANJA  = graficos.color(249, 115, 22)
+AMARILLO = graficos.color(250, 204, 21)
+
+funcion colisionan(ax, ay, aw, ah, bx, by, bw, bh) {
+    retornar ax < bx + bw y ax + aw > bx y ay < by + bh y ay + ah > by
+}
+
+clase Nave {
+    fn iniciar() {
+        este.w = 22
+        este.h = 20
+        este.x = 189.0
+        este.y = 256.0
+        este.vel = 210.0
+    }
+
+    fn reiniciar() {
+        este.x = 189.0
+        este.y = 256.0
+    }
+
+    fn mover(dt) {
+        si graficos.tecla("Izquierda") o graficos.tecla("A") { este.x = este.x - este.vel * dt }
+        si graficos.tecla("Derecha")   o graficos.tecla("D") { este.x = este.x + este.vel * dt }
+        si graficos.tecla("Arriba")    o graficos.tecla("W") { este.y = este.y - este.vel * dt }
+        si graficos.tecla("Abajo")     o graficos.tecla("S") { este.y = este.y + este.vel * dt }
+
+        si este.x < 4 { este.x = 4.0 }
+        si este.x > ANCHO - este.w - 4 { este.x = ANCHO - este.w - 4 }
+        si este.y < 30 { este.y = 30.0 }
+        si este.y > ALTO - este.h - 4 { este.y = ALTO - este.h - 4 }
+    }
+
+    fn dibujar() {
+        cx = este.x + este.w / 2
+        puntos = [
+            [cx, este.y],
+            [este.x + este.w, este.y + este.h],
+            [este.x, este.y + este.h]
+        ]
+        graficos.poligono(puntos, CIAN)
+    }
+}
+
+clase Meteorito {
+    fn iniciar(nivel) {
+        este.tam = azar.entero(14, 26)
+        este.x = azar.entero(4, ANCHO - este.tam - 4)
+        este.y = -este.tam
+        este.vel = azar.entero(90, 150) + nivel * 18
+        este.color = ROJO
+        si azar.entero(0, 1) == 1 {
+            este.color = NARANJA
+        }
+    }
+
+    fn actualizar(dt) {
+        este.y = este.y + este.vel * dt
+    }
+
+    fn dibujar() {
+        graficos.rectangulo(este.x, este.y, este.tam, este.tam, este.color, verdadero)
+        graficos.rectangulo(este.x, este.y, este.tam, este.tam, AMARILLO, falso)
+    }
+}
+
+nave = nuevo Nave()
+meteoritos = []
+estrellas = []
+
+para i en rango(25) {
+    estrellas.agregar([azar.entero(0, ANCHO - 2), azar.entero(0, ALTO - 2), azar.entero(20, 60)])
+}
+
+estado = "menu"
+puntaje = 0
+mejor_puntaje = 0
+tiempo_spawn = 0.0
+ultimo_tiempo = tiempo.sistema()
+
+mientras graficos.abierta() {
+    ahora = tiempo.sistema()
+    dt = ahora - ultimo_tiempo
+    ultimo_tiempo = ahora
+    si dt > 0.05 { dt = 0.05 }
+
+    para estrella en estrellas {
+        estrella[1] = estrella[1] + estrella[2] * dt
+        si estrella[1] > ALTO {
+            estrella[1] = 0
+            estrella[0] = azar.entero(0, ANCHO - 2)
+        }
+    }
+
+    si estado == "menu" {
+        si graficos.tecla("Espacio") o graficos.tecla("Enter") {
+            nave.reiniciar()
+            meteoritos.limpiar()
+            puntaje = 0
+            tiempo_spawn = 0.0
+            estado = "jugando"
+        }
+    } sino si estado == "jugando" {
+        nivel = 1 + (puntaje // 15)
+        nave.mover(dt)
+
+        tiempo_spawn = tiempo_spawn + dt
+        intervalo = 0.65 - nivel * 0.04
+        si intervalo < 0.22 { intervalo = 0.22 }
+
+        si tiempo_spawn >= intervalo {
+            tiempo_spawn = 0.0
+            meteoritos.agregar(nuevo Meteorito(nivel))
+        }
+
+        i = meteoritos.longitud() - 1
+        mientras i >= 0 {
+            m = meteoritos[i]
+            m.actualizar(dt)
+
+            si colisionan(nave.x + 3, nave.y + 3, nave.w - 6, nave.h - 6, m.x, m.y, m.tam, m.tam) {
+                estado = "gameover"
+                si puntaje > mejor_puntaje { mejor_puntaje = puntaje }
+                romper
+            }
+
+            si m.y > ALTO {
+                meteoritos.eliminar(i)
+                puntaje = puntaje + 1
+            }
+            i = i - 1
+        }
+    } sino {
+        si graficos.tecla("R") o graficos.tecla("Enter") {
+            nave.reiniciar()
+            meteoritos.limpiar()
+            puntaje = 0
+            tiempo_spawn = 0.0
+            estado = "jugando"
+        }
+    }
+
+    graficos.limpiar(NEGRO)
+    para estrella en estrellas { graficos.punto(estrella[0], estrella[1], GRIS) }
+
+    si estado == "menu" {
+        nave.dibujar()
+        graficos.texto(95, 90, "ESQUIVA LOS METEORITOS", AMARILLO)
+        graficos.texto(78, 125, "Muevete con Flechas o WASD", BLANCO)
+        graficos.texto(76, 155, "Presiona ESPACIO para iniciar", CIAN)
+    } sino {
+        para m en meteoritos { m.dibujar() }
+        nave.dibujar()
+        graficos.texto(10, 10, "Puntos: " + puntaje, BLANCO)
+        graficos.texto(290, 10, "Record: " + mejor_puntaje, AMARILLO)
+
+        si estado == "gameover" {
+            graficos.rectangulo(70, 95, 260, 95, NEGRO, verdadero)
+            graficos.rectangulo(70, 95, 260, 95, ROJO, falso)
+            graficos.texto(145, 115, "GAME OVER", ROJO)
+            graficos.texto(125, 140, "Puntaje final: " + puntaje, BLANCO)
+            graficos.texto(92, 165, "R o ENTER para reintentar", CIAN)
+        }
+    }
+
+    graficos.actualizar()
+}

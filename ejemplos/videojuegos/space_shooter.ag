@@ -1,0 +1,194 @@
+importar graficos
+importar tiempo
+importar azar
+
+# === SPACE SHOOTER (DISPAROS Y OLEADAS) ===
+# Controles:
+#   Izquierda / Derecha (o A / D): Mover la nave
+#   Espacio: Disparar laser
+#   Enter o R: Reiniciar
+
+ANCHO = 400
+ALTO = 300
+graficos.ventana(ANCHO, ALTO, "Space Shooter - Aguila")
+
+NEGRO    = graficos.color(8, 12, 24)
+CIAN     = graficos.color(56, 189, 248)
+AMARILLO = graficos.color(250, 204, 21)
+ROJO     = graficos.color(239, 68, 68)
+MORADO   = graficos.color(168, 85, 247)
+BLANCO   = graficos.color(245, 245, 245)
+
+funcion colisionan(ax, ay, aw, ah, bx, by, bw, bh) {
+    retornar ax < bx + bw y ax + aw > bx y ay < by + bh y ay + ah > by
+}
+
+clase Bala {
+    fn iniciar(px, py) {
+        este.x = px
+        este.y = py
+        este.w = 4
+        este.h = 10
+        este.vel = 320.0
+    }
+}
+
+clase Enemigo {
+    fn iniciar(oleada) {
+        este.w = 22
+        este.h = 16
+        este.x = azar.entero(10, ANCHO - 32) * 1.0
+        este.y = -20.0
+        este.vel = azar.entero(55, 95) + oleada * 12.0
+    }
+}
+
+nave_x = 188.0
+nave_y = 260.0
+nave_w = 24
+nave_h = 18
+balas = []
+enemigos = []
+
+vidas = 3
+puntaje = 0
+record = 0
+cooldown_disparo = 0.0
+spawn_enemigo = 0.0
+gameover = falso
+
+funcion reiniciar() {
+    global nave_x
+    global vidas
+    global puntaje
+    global cooldown_disparo
+    global spawn_enemigo
+    global gameover
+    nave_x = 188.0
+    balas.limpiar()
+    enemigos.limpiar()
+    vidas = 3
+    puntaje = 0
+    cooldown_disparo = 0.0
+    spawn_enemigo = 0.0
+    gameover = falso
+}
+
+ultimo_tiempo = tiempo.sistema()
+
+mientras graficos.abierta() {
+    ahora = tiempo.sistema()
+    dt = ahora - ultimo_tiempo
+    ultimo_tiempo = ahora
+    si dt > 0.05 { dt = 0.05 }
+
+    si gameover {
+        si graficos.tecla("Enter") o graficos.tecla("R") {
+            reiniciar()
+        }
+    } sino {
+        oleada = 1 + (puntaje // 10)
+
+        si graficos.tecla("Izquierda") o graficos.tecla("A") { nave_x = nave_x - 220.0 * dt }
+        si graficos.tecla("Derecha")   o graficos.tecla("D") { nave_x = nave_x + 220.0 * dt }
+        si nave_x < 6 { nave_x = 6.0 }
+        si nave_x > ANCHO - nave_w - 6 { nave_x = ANCHO - nave_w - 6 }
+
+        # Disparo con cooldown
+        cooldown_disparo = cooldown_disparo - dt
+        si graficos.tecla("Espacio") y cooldown_disparo <= 0 {
+            balas.agregar(nuevo Bala(nave_x + nave_w / 2 - 2, nave_y - 10))
+            cooldown_disparo = 0.20
+        }
+
+        # Aparicion de enemigos
+        spawn_enemigo = spawn_enemigo + dt
+        intervalo = 0.90 - oleada * 0.06
+        si intervalo < 0.30 { intervalo = 0.30 }
+        si spawn_enemigo >= intervalo {
+            spawn_enemigo = 0.0
+            enemigos.agregar(nuevo Enemigo(oleada))
+        }
+
+        # Mover balas
+        bi = balas.longitud() - 1
+        mientras bi >= 0 {
+            b = balas[bi]
+            b.y = b.y - b.vel * dt
+            si b.y < -12 {
+                balas.eliminar(bi)
+            }
+            bi = bi - 1
+        }
+
+        # Mover enemigos y revisar colisiones
+        ei = enemigos.longitud() - 1
+        mientras ei >= 0 {
+            e = enemigos[ei]
+            e.y = e.y + e.vel * dt
+            eliminado = falso
+
+            # Choque con nave o suelo
+            si colisionan(nave_x, nave_y, nave_w, nave_h, e.x, e.y, e.w, e.h) o e.y > ALTO {
+                enemigos.eliminar(ei)
+                vidas = vidas - 1
+                eliminado = verdadero
+                si vidas <= 0 {
+                    gameover = verdadero
+                    si puntaje > record { record = puntaje }
+                }
+            }
+
+            # Choque bala vs enemigo
+            si no eliminado {
+                bi = balas.longitud() - 1
+                mientras bi >= 0 {
+                    b = balas[bi]
+                    si colisionan(b.x, b.y, b.w, b.h, e.x, e.y, e.w, e.h) {
+                        balas.eliminar(bi)
+                        enemigos.eliminar(ei)
+                        puntaje = puntaje + 1
+                        romper
+                    }
+                    bi = bi - 1
+                }
+            }
+
+            ei = ei - 1
+        }
+    }
+
+    # Renderizado
+    graficos.limpiar(NEGRO)
+
+    para b en balas {
+        graficos.rectangulo(b.x, b.y, b.w, b.h, AMARILLO, verdadero)
+    }
+
+    para e en enemigos {
+        graficos.rectangulo(e.x, e.y, e.w, e.h, MORADO, verdadero)
+        graficos.rectangulo(e.x + 4, e.y + 4, 4, 4, ROJO, verdadero)
+        graficos.rectangulo(e.x + 14, e.y + 4, 4, 4, ROJO, verdadero)
+    }
+
+    # Nave
+    graficos.poligono([
+        [nave_x + nave_w / 2, nave_y],
+        [nave_x + nave_w, nave_y + nave_h],
+        [nave_x, nave_y + nave_h]
+    ], CIAN)
+
+    graficos.texto(10, 10, "Puntos: " + puntaje, BLANCO)
+    graficos.texto(165, 10, "Vidas: " + vidas, CIAN)
+    graficos.texto(290, 10, "Record: " + record, AMARILLO)
+
+    si gameover {
+        graficos.rectangulo(75, 100, 250, 85, NEGRO, verdadero)
+        graficos.rectangulo(75, 100, 250, 85, ROJO, falso)
+        graficos.texto(150, 118, "GAME OVER", ROJO)
+        graficos.texto(130, 142, "Puntaje: " + puntaje, BLANCO)
+        graficos.texto(95, 165, "ENTER o R para reintentar", CIAN)
+    }
+
+    graficos.actualizar()
+}

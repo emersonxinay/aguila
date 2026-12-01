@@ -1,0 +1,123 @@
+importar graficos
+importar tiempo
+importar azar
+
+# === CAZA OBJETIVOS CON MOUSE (AIM & CLICKER) ===
+# Controles:
+#   Mouse + Clic Izquierdo: Acertar al objetivo antes de que acabe el tiempo
+#   Enter o R: Jugar otra ronda de 30 segundos
+
+ANCHO = 400
+ALTO = 300
+graficos.ventana(ANCHO, ALTO, "Caza Objetivos (Mouse) - Aguila")
+
+FONDO    = graficos.color(15, 23, 42)
+ROJO     = graficos.color(239, 68, 68)
+BLANCO   = graficos.color(248, 250, 252)
+AMARILLO = graficos.color(250, 204, 21)
+CIAN     = graficos.color(56, 189, 248)
+VERDE    = graficos.color(34, 197, 94)
+
+obj_x = 180
+obj_y = 130
+obj_tam = 34
+
+puntaje = 0
+record = 0
+combo = 0
+tiempo_restante = 30.0
+terminado = falso
+clic_anterior = falso
+
+funcion mover_objetivo() {
+    global obj_tam
+    global obj_x
+    global obj_y
+    obj_tam = azar.entero(24, 38)
+    obj_x = azar.entero(15, ANCHO - obj_tam - 15)
+    obj_y = azar.entero(40, ALTO - obj_tam - 15)
+}
+
+funcion reiniciar() {
+    global puntaje
+    global combo
+    global tiempo_restante
+    global terminado
+    puntaje = 0
+    combo = 0
+    tiempo_restante = 30.0
+    terminado = falso
+    mover_objetivo()
+}
+
+mover_objetivo()
+ultimo_tiempo = tiempo.sistema()
+
+mientras graficos.abierta() {
+    ahora = tiempo.sistema()
+    dt = ahora - ultimo_tiempo
+    ultimo_tiempo = ahora
+    si dt > 0.05 { dt = 0.05 }
+
+    mx = graficos.mouse_x()
+    my = graficos.mouse_y()
+    clic_actual = graficos.mouse_clic()
+    nuevo_clic = clic_actual y no clic_anterior
+    clic_anterior = clic_actual
+
+    si terminado {
+        si graficos.tecla("Enter") o graficos.tecla("R") {
+            reiniciar()
+        }
+    } sino {
+        tiempo_restante = tiempo_restante - dt
+        si tiempo_restante <= 0 {
+            tiempo_restante = 0.0
+            terminado = verdadero
+            si puntaje > record { record = puntaje }
+        }
+
+        si no terminado y nuevo_clic {
+            dentro = mx >= obj_x y mx <= obj_x + obj_tam y my >= obj_y y my <= obj_y + obj_tam
+            si dentro {
+                combo = combo + 1
+                puntaje = puntaje + 10 + combo * 2
+                mover_objetivo()
+            } sino {
+                combo = 0
+            }
+        }
+    }
+
+    # Renderizado
+    graficos.limpiar(FONDO)
+
+    si no terminado {
+        # Diana: cuadro exterior rojo, centro blanco
+        graficos.rectangulo(obj_x, obj_y, obj_tam, obj_tam, ROJO, verdadero)
+        margen = obj_tam // 4
+        graficos.rectangulo(obj_x + margen, obj_y + margen, obj_tam - margen * 2, obj_tam - margen * 2, BLANCO, verdadero)
+    }
+
+    # Mira del mouse
+    graficos.linea(mx - 8, my, mx + 8, my, CIAN)
+    graficos.linea(mx, my - 8, mx, my + 8, CIAN)
+
+    seg_mostrar = 0
+    si tiempo_restante > 0 {
+        seg_mostrar = 1 + (tiempo_restante // 1)
+    }
+    graficos.texto(10, 10, "Puntos: " + puntaje, BLANCO)
+    graficos.texto(155, 10, "Tiempo: " + seg_mostrar + "s", VERDE)
+    graficos.texto(290, 10, "Record: " + record, AMARILLO)
+
+    si terminado {
+        graficos.rectangulo(70, 95, 260, 90, FONDO, verdadero)
+        graficos.rectangulo(70, 95, 260, 90, CIAN, falso)
+        graficos.texto(138, 112, "TIEMPO AGOTADO", AMARILLO)
+        graficos.texto(125, 138, "Puntaje final: " + puntaje, BLANCO)
+        graficos.texto(95, 162, "ENTER o R para jugar otra vez", CIAN)
+    }
+
+    graficos.actualizar()
+}
