@@ -51,7 +51,7 @@ Con un solo lenguaje en español puedes crear proyectos reales en múltiples ár
 | Área | Qué puedes crear | Módulos / Guías |
 | :--- | :--- | :--- |
 | **🌐 Web y APIs Backend** | Servidores HTTP, APIs REST, bases de datos y apps Full-Stack con Nido | [Guía Full-Stack Nido](docs/guia_fullstack_nido.md) · [Guía API](docs/guia_api_aguila.md) |
-| **🎮 Videojuegos y Gráficos** | Juegos 2D a 60 FPS, simulaciones, dibujo con Tortuga y lógica aleatoria | [Gráficos](docs/GRAFICOS.md) · [Tortuga](docs/TORTUGA.md) · [Módulo `azar`](docs/AZAR.md) |
+| **🎮 Videojuegos y Gráficos** | Juegos 2D a 60 FPS, colisiones, sprites y lógica aleatoria | [Videojuegos 2D](docs/VIDEOJUEGOS.md) · [Gráficos](docs/GRAFICOS.md) · [Tortuga](docs/TORTUGA.md) · [`azar`](docs/AZAR.md) |
 | **📊 Ciencia de Datos** | Leer CSV, filtrar tablas, estadística y generar gráficas profesionales | [Ciencia de Datos](docs/CIENCIA_DE_DATOS.md) |
 | **🤖 Bots y Automatización** | Bots de Telegram con `.env`, scripts de archivos, JSON y tareas | [Bots de Telegram](docs/TELEGRAM.md) |
 | **🧱 Software Profesional (POO)** | Clases, herencia, encapsulamiento (`privado`/`protegido`), polimorfismo | [Guía de POO](docs/POO.md) |
@@ -174,7 +174,8 @@ mi_bot.arrancar(TOKEN)
 *   🎲 **[Números Aleatorios (`azar`)](docs/AZAR.md):** Enteros, decimales, sorteos, barajados y probabilidades.
 *   📋 **[Módulo de Listas (`lista`)](docs/LISTA.md):** Manipulación eficiente de colecciones.
 *   📊 **[Ciencia de Datos](docs/CIENCIA_DE_DATOS.md):** DataFrames, CSV y gráficas.
-*   🎨 **[Gráficos 2D](docs/GRAFICOS.md)** y **[Tortuga](docs/TORTUGA.md):** Crea dibujos, animaciones y juegos.
+*   🎮 **[Creación de Videojuegos 2D](docs/VIDEOJUEGOS.md):** Game loop a 60 FPS, colisiones, sprites, mouse y un proyecto arcade completo.
+*   🎨 **[Gráficos 2D](docs/GRAFICOS.md)** y **[Tortuga](docs/TORTUGA.md):** Referencia de dibujo e interactividad.
 *   🤖 **[Bots de Telegram](docs/TELEGRAM.md):** Automatización y bots en minutos.
 *   🌐 **[Desarrollo Full-Stack con Nido](docs/guia_fullstack_nido.md)** y **[Ejemplos Profesionales](docs/EJEMPLOS_PROFESIONALES.md)**.
 

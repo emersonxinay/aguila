@@ -20,7 +20,8 @@ Bienvenido a la documentación oficial de **Águila**. Aquí encuentras guías c
 
 *   **[🌐 Guía Full-Stack con Nido](guia_fullstack_nido.md)** y **[⚡ Guía de APIs](guia_api_aguila.md):** Crea servidores web y APIs REST.
 *   **[📊 Ciencia de Datos](CIENCIA_DE_DATOS.md):** Manipulación de CSV, análisis y gráficas.
-*   **[🎨 Gráficos 2D](GRAFICOS.md)** y **[🐢 Tortuga](TORTUGA.md):** Videojuegos, simulaciones y gráficos interactivos.
+*   **[🎮 Creación de Videojuegos 2D](VIDEOJUEGOS.md):** Game loop a 60 FPS, delta time, colisiones, sprites, mouse y proyecto completo.
+*   **[🎨 Gráficos 2D](GRAFICOS.md)** y **[🐢 Tortuga](TORTUGA.md):** Referencia de primitivas, dibujo e interactividad.
 *   **[🤖 Bots de Telegram](TELEGRAM.md):** Crea bots nativos con configuración `.env`.
 *   **[💼 Ejemplos Profesionales](EJEMPLOS_PROFESIONALES.md):** Patrones y casos listos para producción.
 
